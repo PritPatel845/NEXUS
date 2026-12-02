@@ -165,5 +165,43 @@ If NX-001 sends sequence number 43 twice:
 - Second occurrence: Reject as duplicate.
 - Stored robot state remains unchanged after the second occurrence.
 
-This provides idempotent state-update handling under network retransmission.
+This provides idempotent state-update handling under network retransmissi
+
+## 12. Out-of-Order Update Handling and Recovery
+
+NEXUS must preserve ordered processing of robot-state updates.
+
+### Requirements
+
+- Each robot's updates must be processed in strictly increasing sequence-number order.
+- An update arriving ahead of the expected sequence number must be temporarily buffered.
+- The backend must detect the missing sequence number.
+- The backend must request retransmission of the missing update.
+- Buffered updates must not modify the accepted robot state until preceding updates have been processed.
+- Buffer capacity and waiting duration must be bounded and configurable.
+- Out-of-order updates must be handled independently for each robot.
+
+### Timeout and Recovery
+
+If the missing update does not arrive within the configured timeout:
+
+1. Request retransmission of the missing update.
+2. Retry according to a configurable bounded retry policy.
+3. If retransmission fails, initiate state resynchronization using an authoritative robot-state snapshot.
+4. Reconcile the snapshot and sequence history before accepting subsequent updates.
+5. Do not silently skip missing sequence numbers.
+
+### Example
+
+Assume NX-001 has last accepted sequence number 43.
+
+- Sequence 45 arrives: Buffer it.
+- Sequence 44 is requested.
+- Sequence 44 arrives: Accept it.
+- Buffered sequence 45 is processed: Accept it.
+- If sequence 44 never arrives: Trigger timeout, retransmission and eventually resynchronization if necessary.
+
+### Isolation
+
+A missing update from one robot must not block update processing for other robots.
 
