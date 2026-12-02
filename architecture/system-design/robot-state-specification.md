@@ -145,3 +145,25 @@ If NX-001 last transmitted sequence number 42 before restarting, its next update
 
 If persistent sequence data is missing, corrupted or inconsistent, the robot must enter a safe recovery state rather than silently restarting its counter.
 
+## 11. Duplicate Update Handling
+
+NEXUS must reject duplicate robot-state updates.
+
+### Requirements
+
+- Each robot's sequence number must be unique within its update history.
+- An update with a sequence number equal to the last accepted sequence number must be rejected.
+- Rejected duplicates must not modify the stored robot state.
+- Rejected duplicates must not trigger duplicate state-change events.
+- Duplicate rejection must be independent for each robot.
+
+### Example
+
+If NX-001 sends sequence number 43 twice:
+
+- First occurrence: Accept.
+- Second occurrence: Reject as duplicate.
+- Stored robot state remains unchanged after the second occurrence.
+
+This provides idempotent state-update handling under network retransmission.
+
