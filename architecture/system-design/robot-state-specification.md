@@ -122,3 +122,26 @@ These can be introduced through future versioned changes.
 ---
 
 **End of Specification — NEXUS-ARCH-001**
+
+
+## 10. Sequence Number Persistence
+
+Sequence numbers must remain strictly increasing across robot restarts.
+
+### Requirements
+
+- Sequence counters must be stored in persistent storage.
+- Restarting a robot must never reset its sequence counter.
+- The next transmitted update must use a sequence number greater than the last transmitted update.
+- The robot must safely persist or reserve its next sequence number before transmission.
+- If sequence continuity cannot be guaranteed, the robot must not transmit updates until recovery.
+- The backend must retain the last accepted sequence number independently for each robot.
+
+### Example
+
+If NX-001 last transmitted sequence number 42 before restarting, its next update must have a sequence number greater than 42.
+
+### Failure handling
+
+If persistent sequence data is missing, corrupted or inconsistent, the robot must enter a safe recovery state rather than silently restarting its counter.
+
